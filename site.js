@@ -1,0 +1,26 @@
+(function () {
+  var btn = document.querySelector('.menu-btn');
+  var nav = document.getElementById('gnb');
+  if (btn && nav) {
+    var header = document.querySelector('.site-header');
+    var set = function (open) {
+      // 펼친 메뉴가 화면 아래로 넘치지 않게, 머리글 아래 남은 높이만큼만 쓰고 그 안에서 스크롤한다.
+      if (open) nav.style.maxHeight = Math.max(160, window.innerHeight - header.getBoundingClientRect().bottom) + 'px';
+      nav.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    var refit = function () { if (nav.classList.contains('open')) set(true); else nav.style.maxHeight = ''; };
+    window.addEventListener('resize', refit);
+    window.addEventListener('scroll', refit, { passive: true });
+    btn.addEventListener('click', function () { set(!nav.classList.contains('open')); });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    document.addEventListener('click', function (e) {
+      if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) set(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); }
+    });
+  }
+  var print = document.querySelector('.js-print');
+  if (print) { print.hidden = false; print.addEventListener('click', function () { window.print(); }); }
+})();
